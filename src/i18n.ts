@@ -3,8 +3,8 @@ export type Lang = "es" | "en";
 const translations: Record<string, Record<Lang, string | readonly string[]>> = {
   "app.subtitle": { es: "Diagnostico Medico con IA Multi-Modal", en: "Multi-Modal AI Medical Diagnosis" },
   "app.description": {
-    es: "4 modelos de deep learning para rayos X, cancer de piel, tumores cerebrales y cancer de mama — ejecutandose <strong>100% en tu navegador</strong> via ONNX Runtime Web. Sin servidor, sin enviar datos — privacidad total.",
-    en: "4 deep learning models for X-rays, skin cancer, brain tumors and breast cancer — running <strong>100% in your browser</strong> via ONNX Runtime Web. No server, no data sent — total privacy.",
+    es: "3 modelos de deep learning para rayos X, cancer de piel y tumores cerebrales — ejecutandose <strong>100% en tu navegador</strong> via ONNX Runtime Web. Sin servidor, sin enviar datos — privacidad total.",
+    en: "3 deep learning models for X-rays, skin cancer and brain tumors — running <strong>100% in your browser</strong> via ONNX Runtime Web. No server, no data sent — total privacy.",
   },
 
   "disclaimer": {
@@ -83,14 +83,12 @@ const translations: Record<string, Record<Lang, string | readonly string[]>> = {
       "<strong>Rayos X:</strong> DenseNet121 (TorchXRayVision) entrenado en 400K+ imagenes de rayos X — 18 condiciones pulmonares con GradCAM.",
       "<strong>Cancer de Piel:</strong> MobileNetV2 entrenado en HAM10000 — 7 tipos de lesiones incluyendo Melanoma y Carcinoma Basocelular.",
       "<strong>Tumor Cerebral:</strong> Swin Transformer entrenado en MRI cerebrales — Glioma, Meningioma, Pituitario o Sin Tumor.",
-      "<strong>Cancer de Mama:</strong> MobileNetV2 entrenado en PatchCamelyon — deteccion de tejido metastasico en histopatologia.",
       "<strong>Privacidad:</strong> ONNX Runtime Web (WASM) — todo el procesamiento ocurre en tu navegador. Ninguna imagen se envia a servidores.",
     ],
     en: [
       "<strong>Chest X-Ray:</strong> DenseNet121 (TorchXRayVision) trained on 400K+ X-ray images — 18 pulmonary conditions with GradCAM.",
       "<strong>Skin Cancer:</strong> MobileNetV2 trained on HAM10000 — 7 lesion types including Melanoma and Basal Cell Carcinoma.",
       "<strong>Brain Tumor:</strong> Swin Transformer trained on brain MRIs — Glioma, Meningioma, Pituitary or No Tumor.",
-      "<strong>Breast Cancer:</strong> MobileNetV2 trained on PatchCamelyon — metastatic tissue detection in histopathology.",
       "<strong>Privacy:</strong> ONNX Runtime Web (WASM) — all processing happens in your browser. No images are sent to servers.",
     ],
   },
