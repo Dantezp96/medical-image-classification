@@ -3,13 +3,13 @@ import type { ClassificationResult } from "../utils/postprocess";
 
 export interface ClassifyStats {
   inferenceTime: number;
-  topPathology: number;
+  topClassName: string;
   totalClassifications: number;
 }
 
 const INITIAL: ClassifyStats = {
   inferenceTime: 0,
-  topPathology: -1,
+  topClassName: "",
   totalClassifications: 0,
 };
 
@@ -20,7 +20,7 @@ export function useStats() {
     (result: ClassificationResult, timeMs: number) => {
       setStats((prev) => ({
         inferenceTime: Math.round(timeMs),
-        topPathology: result.topPathology,
+        topClassName: result.classes[result.topPathology]?.name ?? "",
         totalClassifications: prev.totalClassifications + 1,
       }));
     },

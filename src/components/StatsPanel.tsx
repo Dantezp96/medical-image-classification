@@ -1,4 +1,3 @@
-import { PATHOLOGIES } from "../utils/classes";
 import type { ClassifyStats } from "../hooks/useStats";
 import { type Lang, t } from "../i18n";
 
@@ -8,10 +7,9 @@ interface Props {
 }
 
 export function StatsPanel({ stats, lang }: Props) {
-  const topName =
-    stats.topPathology >= 0
-      ? (t(`path.${PATHOLOGIES[stats.topPathology].name}`, lang) as string)
-      : "\u2014";
+  const topName = stats.topClassName
+    ? (t(`path.${stats.topClassName}`, lang) as string)
+    : "\u2014";
 
   return (
     <div className="stats-panel">

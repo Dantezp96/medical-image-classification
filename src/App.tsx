@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useClassifier } from "./hooks/useClassifier";
 import { useStats } from "./hooks/useStats";
 import { LoadingScreen } from "./components/LoadingScreen";
@@ -9,46 +9,60 @@ import { ClassificationResults } from "./components/ClassificationResults";
 import { GradCAMOverlay } from "./components/GradCAMOverlay";
 import { StatsPanel } from "./components/StatsPanel";
 import type { ClassificationResult } from "./utils/postprocess";
+import { type ScanMode, SCAN_MODES, SCAN_MODE_LIST } from "./utils/classes";
 import { type Lang, t } from "./i18n";
 import "./App.css";
 
-type Mode = "upload" | "demo";
+type InputMode = "upload" | "demo";
 
 export default function App() {
-  const { classify, status, loadProgress } = useClassifier();
+  const { classify, loadModel, status, loadProgress, loadingMode } = useClassifier();
   const { stats, update } = useStats();
 
   const [lang, setLang] = useState<Lang>("es");
-  const [mode, setMode] = useState<Mode>("demo");
+  const [scanMode, setScanMode] = useState<ScanMode>("xray");
+  const [inputMode, setInputMode] = useState<InputMode>("demo");
   const [opacity, setOpacity] = useState(0.5);
   const [isClassifying, setIsClassifying] = useState(false);
   const [result, setResult] = useState<ClassificationResult | null>(null);
-  const [grayCanvas, setGrayCanvas] = useState<HTMLCanvasElement | null>(null);
+  const [displayCanvas, setDisplayCanvas] = useState<HTMLCanvasElement | null>(null);
+
+  // Load model when scan mode changes
+  useEffect(() => {
+    loadModel(scanMode);
+  }, [scanMode, loadModel]);
+
+  const handleScanModeChange = useCallback((mode: ScanMode) => {
+    setScanMode(mode);
+    setResult(null);
+    setDisplayCanvas(null);
+  }, []);
 
   const handleImageReady = useCallback(
     async (img: HTMLImageElement) => {
       setIsClassifying(true);
       const start = performance.now();
-      const output = await classify(img);
+      const output = await classify(img, scanMode);
       const elapsed = performance.now() - start;
 
       if (output) {
         setResult(output.result);
-        setGrayCanvas(output.grayscaleCanvas);
+        setDisplayCanvas(output.displayCanvas);
         update(output.result, elapsed);
       }
       setIsClassifying(false);
     },
-    [classify, update],
+    [classify, scanMode, update],
   );
 
+  const config = SCAN_MODES[scanMode];
+
   if (status === "loading" || status === "idle") {
-    return <LoadingScreen progress={loadProgress} lang={lang} />;
+    return <LoadingScreen progress={loadProgress} lang={lang} mode={loadingMode ?? scanMode} />;
   }
 
   return (
     <div className="app">
-      {/* Header */}
       <header className="header">
         <div className="header-inner">
           <h1 className="logo">
@@ -75,32 +89,49 @@ export default function App() {
       </header>
 
       <main className="container">
-        {/* Hero */}
         <section className="hero-section">
           <h2>{t("app.subtitle", lang) as string}</h2>
           <p dangerouslySetInnerHTML={{ __html: t("app.description", lang) as string }} />
         </section>
 
-        {/* Disclaimer */}
         <MedicalDisclaimer lang={lang} />
 
-        {/* Mode tabs + opacity */}
+        {/* Scan Mode Tabs */}
+        <div className="scan-mode-tabs">
+          {SCAN_MODE_LIST.map((mode) => {
+            const cfg = SCAN_MODES[mode];
+            return (
+              <button
+                key={mode}
+                className={`scan-mode-btn ${scanMode === mode ? "active" : ""}`}
+                onClick={() => handleScanModeChange(mode)}
+              >
+                <span className="scan-mode-icon">{cfg.icon}</span>
+                <span className="scan-mode-label">
+                  {t(`scanMode.${mode}`, lang) as string}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Input mode + opacity */}
         <div className="controls-row">
           <div className="mode-tabs">
             <button
-              className={`mode-btn ${mode === "upload" ? "active" : ""}`}
-              onClick={() => setMode("upload")}
+              className={`mode-btn ${inputMode === "upload" ? "active" : ""}`}
+              onClick={() => setInputMode("upload")}
             >
               {t("mode.upload", lang) as string}
             </button>
             <button
-              className={`mode-btn ${mode === "demo" ? "active" : ""}`}
-              onClick={() => setMode("demo")}
+              className={`mode-btn ${inputMode === "demo" ? "active" : ""}`}
+              onClick={() => setInputMode("demo")}
             >
               {t("mode.demo", lang) as string}
             </button>
           </div>
-          {result && (
+          {result && config.hasGradCAM && (
             <div className="opacity-control">
               <span>{t("controls.opacity", lang) as string}: {Math.round(opacity * 100)}%</span>
               <input
@@ -117,15 +148,13 @@ export default function App() {
         {/* Main Layout */}
         <div className="detection-layout">
           <div className="detection-main">
-            {/* Image source */}
-            {!result && mode === "upload" && (
+            {!result && inputMode === "upload" && (
               <ImageUpload onImageReady={handleImageReady} lang={lang} />
             )}
-            {!result && mode === "demo" && (
-              <DemoGallery onImageReady={handleImageReady} lang={lang} />
+            {!result && inputMode === "demo" && (
+              <DemoGallery onImageReady={handleImageReady} lang={lang} scanMode={scanMode} />
             )}
 
-            {/* Classifying overlay */}
             {isClassifying && (
               <div className="classifying-overlay">
                 <div className="pulse-ring" />
@@ -133,23 +162,36 @@ export default function App() {
               </div>
             )}
 
-            {/* GradCAM + Results */}
-            {result && grayCanvas && (
+            {result && displayCanvas && (
               <div className="result-layout">
-                <GradCAMOverlay
-                  grayscaleCanvas={grayCanvas}
-                  gradcamImageData={result.gradcamImageData}
-                  opacity={opacity}
-                />
+                {config.hasGradCAM ? (
+                  <GradCAMOverlay
+                    grayscaleCanvas={displayCanvas}
+                    gradcamImageData={result.gradcamImageData}
+                    opacity={opacity}
+                  />
+                ) : (
+                  <div className="display-image-container">
+                    <canvas
+                      ref={(el) => {
+                        if (el && displayCanvas) {
+                          el.width = displayCanvas.width;
+                          el.height = displayCanvas.height;
+                          el.getContext("2d")!.drawImage(displayCanvas, 0, 0);
+                        }
+                      }}
+                      className="display-canvas"
+                    />
+                  </div>
+                )}
                 <ClassificationResults result={result} lang={lang} />
               </div>
             )}
 
-            {/* New analysis button */}
             {result && (
               <button
                 className="new-analysis-btn"
-                onClick={() => { setResult(null); setGrayCanvas(null); }}
+                onClick={() => { setResult(null); setDisplayCanvas(null); }}
               >
                 {lang === "es" ? "Nuevo Analisis" : "New Analysis"}
               </button>
@@ -161,7 +203,6 @@ export default function App() {
           </div>
         </div>
 
-        {/* Methodology */}
         <div className="methodology-card">
           <h3 className="methodology-title">{t("methodology.title", lang) as string}</h3>
           <ul className="methodology-list">
@@ -172,7 +213,6 @@ export default function App() {
         </div>
       </main>
 
-      {/* Footer */}
       <footer className="footer">
         <p dangerouslySetInnerHTML={{ __html: t("footer.text", lang) as string }} />
       </footer>

@@ -97,6 +97,64 @@
   color: var(--accent);
 }
 
+/* ---- Scan Mode Tabs ---- */
+.scan-mode-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.scan-mode-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  color: var(--text-dim);
+  padding: 0.6rem 1.25rem;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.scan-mode-btn:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.scan-mode-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+
+.scan-mode-icon {
+  font-size: 1.2rem;
+}
+
+.scan-mode-label {
+  white-space: nowrap;
+}
+
+/* ---- Display Image (non-GradCAM modes) ---- */
+.display-image-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.display-canvas {
+  width: 320px;
+  height: 320px;
+  border-radius: var(--radius);
+  border: 2px solid var(--border);
+  background: #000;
+  object-fit: contain;
+}
+
 /* ---- Disclaimer ---- */
 .disclaimer {
   background: var(--warning);

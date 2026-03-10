@@ -1,12 +1,16 @@
 import { type Lang, t } from "../i18n";
+import type { ScanMode } from "../utils/classes";
+import { SCAN_MODES } from "../utils/classes";
 
 interface Props {
   progress: number;
   lang: Lang;
+  mode: ScanMode;
 }
 
-export function LoadingScreen({ progress, lang }: Props) {
+export function LoadingScreen({ progress, lang, mode }: Props) {
   const pct = Math.min(Math.round(progress * 100), 100);
+  const config = SCAN_MODES[mode];
 
   return (
     <div className="loading-screen">
@@ -18,7 +22,9 @@ export function LoadingScreen({ progress, lang }: Props) {
       <div className="loading-progress">
         <div className="loading-progress-bar" style={{ width: `${pct}%` }} />
       </div>
-      <p className="loading-text">{t("loading.title", lang) as string} {pct}%</p>
+      <p className="loading-text">
+        {t("loading.title", lang) as string} {config.icon} {t(`scanMode.${mode}`, lang) as string} — {pct}%
+      </p>
     </div>
   );
 }

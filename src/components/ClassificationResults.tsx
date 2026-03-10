@@ -1,4 +1,3 @@
-import { PATHOLOGIES } from "../utils/classes";
 import type { ClassificationResult } from "../utils/postprocess";
 import { type Lang, t } from "../i18n";
 
@@ -8,17 +7,15 @@ interface Props {
 }
 
 export function ClassificationResults({ result, lang }: Props) {
-  const { probabilities, sortedIndices, topPathology } = result;
-
-  // Show all pathologies sorted by probability
-  const THRESHOLD = 0.15; // highlight above this
+  const { probabilities, sortedIndices, topPathology, classes } = result;
+  const THRESHOLD = 0.15;
 
   return (
     <div className="results-panel">
       <h3 className="results-title">{t("stats.findings", lang) as string}</h3>
       <div className="results-list">
         {sortedIndices.map((idx) => {
-          const path = PATHOLOGIES[idx];
+          const cls = classes[idx];
           const prob = probabilities[idx];
           const isTop = idx === topPathology;
           const isSignificant = prob >= THRESHOLD;
@@ -28,9 +25,9 @@ export function ClassificationResults({ result, lang }: Props) {
               key={idx}
               className={`result-row ${isTop ? "result-top" : ""} ${isSignificant ? "result-significant" : "result-dim"}`}
             >
-              <span className="result-dot" style={{ background: path.color }} />
+              <span className="result-dot" style={{ background: cls.color }} />
               <span className="result-name">
-                {t(`path.${path.name}`, lang) as string}
+                {t(`path.${cls.name}`, lang) as string}
               </span>
               <div className="result-bar-track">
                 <div
@@ -38,7 +35,7 @@ export function ClassificationResults({ result, lang }: Props) {
                   style={{
                     width: `${prob * 100}%`,
                     background: isSignificant
-                      ? `linear-gradient(90deg, ${path.color}, ${path.color}88)`
+                      ? `linear-gradient(90deg, ${cls.color}, ${cls.color}88)`
                       : "#334155",
                   }}
                 />
